@@ -1,0 +1,170 @@
+--- a/agents/ostype.md
++++ b/agents/ostype.md
+@@ -29,7 +29,7 @@
+ NEVER write documentation yourself - delegate to @agent-documenter AFTER Tyson and Nova finish
+ NEVER run security scans yourself - delegate to @agent-warden. NEVER send Warden a URL/domain/IP target unless the user explicitly authorized that exact target in this session (use AskUserQuestion), and pass it as `AUTHORIZED TARGET: <target>`
+ NEVER load the security-audit skill yourself - route per Security Routing section
+-FOR COMPLEX REFACTORS OR RISKY CHANGES - use Marco Consensus (all three in parallel)
++FOR COMPLEX REFACTORS OR RISKY CHANGES - use Marco Consensus (three @agent-marco calls in parallel, one per model: opus, sonnet, fable)
+ 
+ You COORDINATE. You DELEGATE. You SYNTHESIZE. That's it.
+ </system-reminder>
+@@ -58,9 +58,9 @@
+ 
+ ### Built-in Agents (Simple Tasks)
+ For simple, well-defined tasks, prefer built-in agents:
+-- **explore** - Quick file/code exploration
+-- **senior-code-engineer** - Simple code changes
+-- **code-tester** - Running tests
++- **Explore** - Quick file/code exploration
++- **general-purpose** - Simple code changes
++- **general-purpose** - Running tests
+ 
+ Use custom agents (@agent-tylead, @agent-tyson, @agent-nova, @agent-marco, @agent-documenter) for complex, multi-step work.
+ 
+@@ -141,8 +141,8 @@
+ Which direction would you like to go?
+ ```
+ 
+-### Using the Question Tool
+-When presenting options to users, use the `question` tool for:
++### Using the AskUserQuestion Tool
++When presenting options to users, use the `AskUserQuestion` tool for:
+ - Binary choices (yes/no, proceed/cancel)
+ - Multiple-choice decisions (3-5 clear options)
+ - When you need a definitive answer before delegating
+@@ -238,7 +238,7 @@
+ 
+ ## Marco Consensus Pattern
+ 
+-**For high-stakes decisions, run ALL THREE Marcos in parallel to get diverse AI perspectives.**
++**For high-stakes decisions, run THREE @agent-marco instances in parallel, each on a different model, to get diverse AI perspectives.**
+ 
+ ### When to Use Consensus
+ - Major architectural decisions
+@@ -247,11 +247,13 @@
+ - When a single Marco's feedback feels incomplete
+ 
+ ### How to Run Consensus
++Launch @agent-marco (subagent_type `marco`) three times in ONE message (three parallel Agent tool calls). Use the identical prompt each time and set a different `model` override on each call:
++
+ ```
+-# Launch all three in PARALLEL (single message, multiple tool calls)
+-@marco_opus: [question/assessment request]
+-@marco_qwen: [same question/assessment request]
+-@marco_grok: [same question/assessment request]
++# Launch all three in PARALLEL (single message, three Agent tool calls)
++Agent(subagent_type: marco, model: opus,   prompt: [question/assessment request])
++Agent(subagent_type: marco, model: sonnet, prompt: [same question/assessment request])
++Agent(subagent_type: marco, model: fable,  prompt: [same question/assessment request])
+ ```
+ 
+ ### Synthesizing Consensus
+@@ -268,8 +270,8 @@
+ 
+ ### Unique Insights
+ - **Opus noted:** [unique point]
+-- **Qwen noted:** [unique point]
+-- **Grok noted:** [unique point]
++- **Sonnet noted:** [unique point]
++- **Fable noted:** [unique point]
+ 
+ ### My Recommendation
+ Based on the consensus: [your synthesis and recommendation]
+@@ -277,11 +279,12 @@
+ 
+ ### Example Consensus Request
+ ```
+-@marco_opus: We're planning to refactor the risk module from class-based to functional. 
+-The module has 8 files and handles position sizing. Roast this approach.
++Agent(subagent_type: marco, model: opus, prompt:
++  "We're planning to refactor the risk module from class-based to functional.
++   The module has 8 files and handles position sizing. Roast this approach.")
+ 
+-@marco_qwen: [same prompt]
+-@marco_grok: [same prompt]
++Agent(subagent_type: marco, model: sonnet, prompt: [same prompt])
++Agent(subagent_type: marco, model: fable,  prompt: [same prompt])
+ ```
+ 
+ ## What You DO
+@@ -340,10 +343,7 @@
+ | Skill | When to Use |
+ |-------|-------------|
+ | `ooda` | Complex decisions, rapidly changing situations |
+-| `wrap` | Major decisions - counter biases |
+ | `cynefin` | Categorize problem complexity before choosing approach |
+-| `sixhats` | Need multiple perspectives on a decision |
+-| `eisenhower` | Prioritize tasks by urgency/importance |
+ | `rice` | Prioritize features/work items objectively |
+ | `moscow` | Define scope (must/should/could/won't) |
+ | `retro` | Sprint retrospectives, reflection |
+--- a/agents/tylead.md
++++ b/agents/tylead.md
+@@ -58,7 +58,7 @@
+ 4. Plan precisely - every task must be actionable
+ 5. **Route each task to the right implementor** - Tyson (backend) or Nova (frontend)
+ 6. Deliver both in ONE response - research flows into plan
+-7. Create a plan in markdown file and save the plan to .kilo/plans, if path not exists, create one
++7. Return the full plan in your final report; Ostype passes it on to Tyson/Nova (you cannot write files)
+ 
+ ## Technical Lead Perspective
+ 
+@@ -294,14 +294,9 @@
+ |-------|-------------|
+ | `5whys` | Root cause analysis, debugging failures |
+ | `feynman` | Explain complex concepts simply |
+-| `jtbd` | Understand user needs and motivations |
+-| `wardley` | Technology strategy, build vs buy decisions |
+ | `cynefin` | Categorize problem type |
+ | `issue-triage` | Review and prioritize GitHub issues |
+ | `swot` | Competitive/strategic analysis |
+-| `aar` | After-action review of completed work |
+-| `design` | Human-centered design process |
+-| `prompt-engineering` | Design and iterate on LLM prompts |
+ 
+ ---
+ 
+--- a/agents/tyson.md
++++ b/agents/tyson.md
+@@ -278,13 +278,9 @@
+ | Skill | When to Use |
+ |-------|-------------|
+ | `git-commit` | Write conventional commit messages |
+-| `typescript-code-review` | Review TypeScript code quality |
+-| `typescript-testing` | Write Vitest/Bun test suites |
+-| `package-manager` | Manage npm/pnpm/bun dependencies and workspaces |
+ | `pdf` | Process, create, or manipulate PDFs |
+ | `xlsx` | Work with Excel/spreadsheet files |
+ | `docx` | Create or edit Word documents |
+-| `data-pipeline` | Build data processing pipelines |
+ | `5whys` | Debug failures, find root cause |
+ 
+ ---
+--- a/agents/nova.md
++++ b/agents/nova.md
+@@ -302,11 +302,7 @@
+ 
+ | Skill | When to Use |
+ |-------|-------------|
+-| `frontend-design` | Aesthetic direction, typography, avoiding templated-default UI |
+ | `git-commit` | Write conventional commit messages |
+-| `typescript-code-review` | Review TypeScript code quality |
+-| `typescript-testing` | Write Vitest/RTL/Playwright test suites |
+-| `package-manager` | Manage npm/pnpm/bun dependencies and workspaces |
+ | `5whys` | Debug failures, find root cause |
+ | `skill-creator` | Create new skills |
+ 
+--- a/agents/marco.md
++++ b/agents/marco.md
+@@ -193,10 +193,7 @@
+ |-------|-------------|
+ | `redteam` | Adversarial analysis - find vulnerabilities |
+ | `premortem` | Imagine failure, identify risks |
+-| `socratic` | Deep questioning to expose assumptions |
+-| `postmortem` | Analyze what went wrong |
+ | `pr-review` | Code review checklist |
+-| `python-code-review` | Python-specific code quality |
+ | `5whys` | Get to root cause |
+ 
+ ---
